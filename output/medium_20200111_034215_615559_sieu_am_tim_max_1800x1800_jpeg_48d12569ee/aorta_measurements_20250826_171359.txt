@@ -1,0 +1,4 @@
+Aortic Root Diameter: 66.00 pixels
+Ascending Aorta Diameter: 92.00 pixels
+Tortuosity Index: 4.01
+Dilation Index: 1.39
