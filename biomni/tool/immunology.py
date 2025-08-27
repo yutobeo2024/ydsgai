@@ -1943,9 +1943,15 @@ def analyze_immunohistochemistry_image(image_path, protein_name="Unknown", outpu
         else:
             log += "Spatial distribution analysis: Only one region detected\n"
 
-    # Save results
+    # Save results with color visualization for better viewing
+    from skimage.color import label2rgb
+    
+    # Create a color visualization of the segmentation
+    color_segmentation = label2rgb(labeled_mask, image=enhanced_img, bg_label=0)
+    
+    # Save the colored segmentation image
     segmentation_file = os.path.join(output_dir, f"{base_filename}_segmentation.png")
-    io.imsave(segmentation_file, labeled_mask)
+    io.imsave(segmentation_file, (color_segmentation * 255).astype(np.uint8))
 
     # Create a CSV with region properties
     import csv

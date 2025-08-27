@@ -88,12 +88,26 @@
             <div class="col-md-10">
                 <div class="card shadow">
                     <div class="card-header bg-primary text-white">
-                        <h1 class="h3 mb-0">Phân tích hình ảnh tim mạch</h1>
+                        <h1 class="h3 mb-0">PHÂN TÍCH HÌNH ẢNH Y TẾ AI - Y DƯỢC SÀI GÒN</h1>
                     </div>
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-12">
-                                <p class="lead">Kéo và thả hình ảnh tim mạch vào khung bên dưới hoặc nhấp để chọn file</p>
+                                <div class="mb-3">
+                                    <label for="analysisType" class="form-label">Chọn loại phân tích:</label>
+                                    <select class="form-select" id="analysisType">
+                                        <option value="cardiac" selected>Phân tích hình ảnh tim mạch</option>
+                                        <option value="bone">Phân tích hình ảnh xương (Bone microCT)</option>
+                                        <option value="immunohisto">Phân tích hình ảnh miễn dịch (Immunohistochemistry)</option>
+                                    </select>
+                                </div>
+                                
+                                <div id="proteinNameField" class="mb-3" style="display: none;">
+                                    <label for="proteinName" class="form-label">Tên protein cần phân tích:</label>
+                                    <input type="text" class="form-control" id="proteinName" placeholder="Nhập tên protein">
+                                </div>
+                                
+                                <p class="lead">Kéo và thả hình ảnh vào khung bên dưới hoặc nhấp để chọn file</p>
                                 <div class="drop-zone">
                                     <span class="drop-zone__prompt">Kéo thả file hình ảnh vào đây hoặc nhấp để chọn</span>
                                     <input type="file" name="file" class="drop-zone__input" accept=".jpg,.jpeg,.png,.dcm,.dicom">
@@ -147,6 +161,16 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
+            // Hiển thị/ẩn trường nhập tên protein dựa trên loại phân tích
+            document.getElementById("analysisType").addEventListener("change", function() {
+                const proteinNameField = document.getElementById("proteinNameField");
+                if (this.value === "immunohisto") {
+                    proteinNameField.style.display = "block";
+                } else {
+                    proteinNameField.style.display = "none";
+                }
+            });
+            
             // Xử lý kéo thả file
             document.querySelectorAll(".drop-zone__input").forEach(inputElement => {
                 const dropZoneElement = inputElement.closest(".drop-zone");
@@ -198,6 +222,20 @@
                 const formData = new FormData();
                 formData.append("file", file);
                 
+                // Thêm loại phân tích vào form data
+                const analysisType = document.getElementById("analysisType").value;
+                formData.append("analysis_type", analysisType);
+                
+                // Thêm tên protein nếu là phân tích miễn dịch
+                if (analysisType === "immunohisto") {
+                    const proteinName = document.getElementById("proteinName").value;
+                    if (!proteinName) {
+                        alert("Vui lòng nhập tên protein cần phân tích");
+                        return;
+                    }
+                    formData.append("protein_name", proteinName);
+                }
+                
                 // Hiển thị loading
                 document.querySelector(".loading").style.display = "block";
                 document.getElementById("analyzeBtn").disabled = true;
@@ -219,7 +257,14 @@
                         document.querySelector(".result-container").style.display = "block";
                         
                         // Hiển thị hình ảnh kết quả
-                        document.getElementById("resultImage").src = data.result_image;
+                        if (data.result_image) {
+                            document.getElementById("resultImage").src = data.result_image;
+                            document.getElementById("resultImage").style.display = "block";
+                            console.log("Đường dẫn hình ảnh:", data.result_image);
+                        } else {
+                            document.getElementById("resultImage").style.display = "none";
+                            console.log("Không có hình ảnh kết quả");
+                        }
                         
                         // Hiển thị các phép đo
                         const measurementsList = document.getElementById("measurementsList");
