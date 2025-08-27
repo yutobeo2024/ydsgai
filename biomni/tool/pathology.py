@@ -1001,10 +1001,39 @@ def analyze_bone_microct_morphometry(input_file_path, output_dir="./results", th
     # Step 5: Save results
     log.append("\n## 5. Saving Results")
 
-    # Save binary segmentation as a sample slice
+    # Tạo hình ảnh trực quan hơn cho phân tích xương
     middle_slice = binary_image.shape[0] // 2
-    segmentation_file = os.path.join(output_dir, "bone_segmentation_slice.tif")
-    io.imsave(segmentation_file, binary_image[middle_slice].astype(np.uint8) * 255)
+    
+    # Tạo hình ảnh màu để hiển thị kết quả tốt hơn
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LinearSegmentedColormap
+    
+    # Tạo hình ảnh với kích thước phù hợp
+    plt.figure(figsize=(10, 8))
+    
+    # Tạo bản đồ màu tùy chỉnh để hiển thị xương rõ ràng hơn
+    colors = [(0, 0, 0), (0.5, 0.5, 1), (1, 1, 1)]  # Đen -> Xanh nhạt -> Trắng
+    cmap_name = 'bone_custom'
+    cm = LinearSegmentedColormap.from_list(cmap_name, colors, N=256)
+    
+    # Hiển thị hình ảnh với bản đồ màu tùy chỉnh
+    plt.imshow(binary_image[middle_slice], cmap=cm)
+    plt.colorbar(label='Bone Density')
+    plt.title('Bone Microstructure Analysis')
+    
+    # Thêm đường viền để làm nổi bật cấu trúc xương
+    from skimage import measure
+    contours = measure.find_contours(binary_image[middle_slice], 0.5)
+    for contour in contours:
+        plt.plot(contour[:, 1], contour[:, 0], 'r-', linewidth=0.5)
+    
+    plt.axis('off')  # Ẩn trục tọa độ
+    
+    # Lưu hình ảnh với chất lượng cao
+    segmentation_file = os.path.join(output_dir, "bone_segmentation_slice.png")
+    plt.savefig(segmentation_file, dpi=150, bbox_inches='tight')
+    plt.close()
+    
     log.append(f"Sample segmentation slice saved to: {segmentation_file}")
 
     # Save numerical results as JSON
