@@ -1,0 +1,16 @@
+[Unit]
+Description=Biomni Web Application
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/path/to/your/biomni/webapp
+ExecStart=/path/to/your/venv/bin/gunicorn -c gunicorn_config.py wsgi:application
+Restart=always
+RestartSec=5
+Environment="PATH=/path/to/your/venv/bin"
+Environment="PYTHONPATH=/path/to/your/biomni"
+
+[Install]
+WantedBy=multi-user.target

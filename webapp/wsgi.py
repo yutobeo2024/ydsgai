@@ -1,0 +1,17 @@
+import sys
+import os
+
+# Thêm thư mục hiện tại vào sys.path
+path = os.path.dirname(os.path.abspath(__file__))
+if path not in sys.path:
+    sys.path.append(path)
+
+# Thêm thư mục gốc vào sys.path để import module biomni
+parent_path = os.path.dirname(path)
+if parent_path not in sys.path:
+    sys.path.append(parent_path)
+
+from app import app as application
+
+if __name__ == '__main__':
+    application.run()
